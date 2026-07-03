@@ -288,7 +288,7 @@ function ShiftTypeSheet({
   const canSave = code.trim() && label.trim() && short.trim() && !codeError;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50" onClick={onClose}>
       <div className="w-full max-w-md rounded-t-3xl bg-background p-5 pb-[max(1.25rem,var(--safe-bottom))]" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted" />
         <div className="flex items-center justify-between">
@@ -399,7 +399,7 @@ function SequenceSheet({
   const [seq, setSeq] = useState<string[]>(initial);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50" onClick={onClose}>
       <div className="w-full max-w-md rounded-t-3xl bg-background p-5 pb-[max(1.25rem,var(--safe-bottom))]" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted" />
         <div className="flex items-center justify-between">
