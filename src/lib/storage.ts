@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
-import type { ShiftType } from "./shifts";
+import type { ShiftType, Pattern } from "./shifts";
 
 export interface Settings {
   patternId: string;
@@ -10,6 +10,7 @@ export interface Settings {
   onboarded: boolean;
   customTypes: ShiftType[];
   patternOverrides: Record<string, { name?: string; sequence?: string[] }>;
+  customPatterns: Pattern[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -21,6 +22,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   customTypes: [],
   patternOverrides: {},
+  customPatterns: [],
 };
 
 export type EventType = "cita" | "cumple" | "recordatorio" | "otro";
