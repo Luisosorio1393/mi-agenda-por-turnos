@@ -1,87 +1,95 @@
-export type ShiftCode = "M" | "T" | "N" | "D" | "L" | "V";
+export type ShiftCode = string;
 
-export interface ShiftInfo {
-  code: ShiftCode;
+export interface ShiftType {
+  code: string;
   label: string;
   short: string;
-  color: string;
-  time?: string;
+  color: string; // hex or CSS color
+  startTime?: string; // HH:MM
+  endTime?: string;   // HH:MM
   isWork: boolean;
+  extraRange?: string; // opcional: segundo tramo horario (ej. "22:00 – 06:30")
 }
 
-export const SHIFT_INFO: Record<ShiftCode, ShiftInfo> = {
-  M: { code: "M", label: "Mañana", short: "M", color: "var(--shift-morning)", time: "06:00 – 14:00", isWork: true },
-  T: { code: "T", label: "Tarde", short: "T", color: "var(--shift-afternoon)", time: "14:00 – 22:00", isWork: true },
-  N: { code: "N", label: "Noche", short: "N", color: "var(--shift-night)", time: "22:00 – 06:00", isWork: true },
-  D: { code: "D", label: "24 horas", short: "24", color: "var(--shift-24h)", time: "24 h", isWork: true },
-  L: { code: "L", label: "Libre", short: "L", color: "var(--shift-rest)", isWork: false },
-  V: { code: "V", label: "Vacaciones", short: "V", color: "var(--shift-off)", isWork: false },
-};
+export const DEFAULT_SHIFT_TYPES: ShiftType[] = [
+  { code: "M",  label: "Mañana",         short: "M",   color: "#e8a83b", startTime: "06:00", endTime: "14:00", isWork: true },
+  { code: "T",  label: "Tarde",          short: "T",   color: "#e5643a", startTime: "14:00", endTime: "22:00", isWork: true },
+  { code: "N",  label: "Noche",          short: "N",   color: "#4a5bcc", startTime: "22:00", endTime: "06:00", isWork: true },
+  { code: "D",  label: "24 horas",       short: "24",  color: "#c94a8a", startTime: "08:00", endTime: "08:00", isWork: true },
+  { code: "MN", label: "Mañana + Noche", short: "M+N", color: "#7a4acc", startTime: "06:30", endTime: "14:00", extraRange: "22:00 – 06:30", isWork: true },
+  { code: "L",  label: "Libre",          short: "L",   color: "#5eb583", isWork: false },
+  { code: "V",  label: "Vacaciones",     short: "V",   color: "#8a9099", isWork: false },
+];
+
+export function resolveShift(code: string, customTypes: ShiftType[] = []): ShiftType {
+  const c = customTypes.find((t) => t.code === code);
+  if (c) return c;
+  const d = DEFAULT_SHIFT_TYPES.find((t) => t.code === code);
+  if (d) return d;
+  return { code, label: code, short: code.slice(0, 3), color: "#8a9099", isWork: false };
+}
+
+export function allShiftTypes(customTypes: ShiftType[] = []): ShiftType[] {
+  const map = new Map<string, ShiftType>();
+  for (const t of DEFAULT_SHIFT_TYPES) map.set(t.code, t);
+  for (const t of customTypes) map.set(t.code, t);
+  return Array.from(map.values());
+}
+
+export function formatShiftTime(s: ShiftType): string | undefined {
+  if (!s.isWork) return undefined;
+  const base = s.startTime && s.endTime ? `${s.startTime} – ${s.endTime}` : undefined;
+  if (base && s.extraRange) return `${base} · ${s.extraRange}`;
+  return base;
+}
 
 export interface Pattern {
   id: string;
   name: string;
   description: string;
-  sequence: ShiftCode[];
+  sequence: string[];
 }
 
-export const PATTERNS: Pattern[] = [
+export const DEFAULT_PATTERNS: Pattern[] = [
   {
-    id: "24x48",
-    name: "24 x 48",
-    description: "1 día de trabajo (24h), 2 días libres",
-    sequence: ["D", "L", "L"],
+    id: "vigilancia",
+    name: "Vigilancia (T · M+N · L)",
+    description: "Tarde, mañana + noche, libre — ciclo de 3 días",
+    sequence: ["T", "MN", "L"],
   },
-  {
-    id: "24x72",
-    name: "24 x 72",
-    description: "1 día de trabajo (24h), 3 días libres",
-    sequence: ["D", "L", "L", "L"],
-  },
-  {
-    id: "12x12",
-    name: "12 x 12 (día/noche)",
-    description: "Día, noche, 2 libres",
-    sequence: ["M", "N", "L", "L"],
-  },
-  {
-    id: "mtn",
-    name: "Mañana / Tarde / Noche",
-    description: "M, T, N, 2 libres — 5º turno",
-    sequence: ["M", "T", "N", "L", "L"],
-  },
-  {
-    id: "5x2",
-    name: "5 x 2",
-    description: "5 días de trabajo, 2 libres",
-    sequence: ["M", "M", "M", "M", "M", "L", "L"],
-  },
-  {
-    id: "quinta",
-    name: "Quinta (policía)",
-    description: "M, T, N, N, L, L, L",
-    sequence: ["M", "T", "N", "N", "L", "L", "L"],
-  },
-  {
-    id: "sexta",
-    name: "Sexta",
-    description: "M, M, T, T, N, N, L, L, L, L",
-    sequence: ["M", "M", "T", "T", "N", "N", "L", "L", "L", "L"],
-  },
-  {
-    id: "custom",
-    name: "Personalizado",
-    description: "Define tu propia secuencia",
-    sequence: ["M", "L"],
-  },
+  { id: "24x48", name: "24 x 48", description: "1 día de trabajo (24h), 2 días libres", sequence: ["D", "L", "L"] },
+  { id: "24x72", name: "24 x 72", description: "1 día de trabajo (24h), 3 días libres", sequence: ["D", "L", "L", "L"] },
+  { id: "12x12", name: "12 x 12 (día/noche)", description: "Día, noche, 2 libres", sequence: ["M", "N", "L", "L"] },
+  { id: "mtn", name: "Mañana / Tarde / Noche", description: "M, T, N, 2 libres", sequence: ["M", "T", "N", "L", "L"] },
+  { id: "5x2", name: "5 x 2", description: "5 días de trabajo, 2 libres", sequence: ["M", "M", "M", "M", "M", "L", "L"] },
+  { id: "quinta", name: "Quinta (policía)", description: "M, T, N, N, L, L, L", sequence: ["M", "T", "N", "N", "L", "L", "L"] },
+  { id: "sexta", name: "Sexta", description: "M, M, T, T, N, N, L, L, L, L", sequence: ["M", "M", "T", "T", "N", "N", "L", "L", "L", "L"] },
+  { id: "custom", name: "Personalizado", description: "Define tu propia secuencia", sequence: ["M", "L"] },
 ];
+
+export function resolvePattern(
+  patternId: string,
+  overrides: Record<string, { sequence?: string[]; name?: string }> = {},
+  customSequence?: string[],
+): Pattern {
+  const base = DEFAULT_PATTERNS.find((p) => p.id === patternId) ?? DEFAULT_PATTERNS[0];
+  const ov = overrides[patternId];
+  const sequence = base.id === "custom"
+    ? (customSequence && customSequence.length ? customSequence : base.sequence)
+    : (ov?.sequence && ov.sequence.length ? ov.sequence : base.sequence);
+  return {
+    ...base,
+    name: ov?.name || base.name,
+    sequence,
+  };
+}
 
 export function getShiftForDate(
   date: Date,
   referenceDate: Date,
-  sequence: ShiftCode[],
+  sequence: string[],
   startIndex = 0,
-): ShiftCode {
+): string {
   if (!sequence.length) return "L";
   const msPerDay = 86_400_000;
   const ref = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate()).getTime();
@@ -91,3 +99,6 @@ export function getShiftForDate(
   const idx = (((diff + startIndex) % len) + len) % len;
   return sequence[idx];
 }
+
+// Compatibilidad con código previo
+export const PATTERNS = DEFAULT_PATTERNS;
