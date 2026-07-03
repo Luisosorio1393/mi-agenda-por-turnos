@@ -81,9 +81,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Mi Agenda — Turnos rotativos" },
       { name: "description", content: "Calendario inteligente para turnos rotativos: policía, militar, seguridad y sanitarios. Genera automáticamente tus días de trabajo y descanso." },
       { property: "og:title", content: "Mi Agenda — Turnos rotativos" },
-      { property: "og:description", content: "Calendario inteligente para trabajadores por turnos." },
+      { property: "og:description", content: "Calendario inteligente para turnos rotativos: policía, militar, seguridad y sanitarios. Genera automáticamente tus días de trabajo y descanso." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Mi Agenda — Turnos rotativos" },
+      { name: "twitter:description", content: "Calendario inteligente para turnos rotativos: policía, militar, seguridad y sanitarios. Genera automáticamente tus días de trabajo y descanso." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/pAsYwDggQSO4qyQTzmXzVKdSFyx1/social-images/social-1783067687194-descarga.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/pAsYwDggQSO4qyQTzmXzVKdSFyx1/social-images/social-1783067687194-descarga.webp" },
     ],
     links: [
       {
