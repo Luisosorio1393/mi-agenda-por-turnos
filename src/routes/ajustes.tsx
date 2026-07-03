@@ -10,6 +10,7 @@ import {
   resolveShift,
   formatShiftTime,
   type ShiftType,
+  type Pattern,
 } from "@/lib/shifts";
 import { Sun, Moon, Monitor, Check, Pencil, Plus, Trash2, X, RotateCcw } from "lucide-react";
 
@@ -22,9 +23,10 @@ function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const [editingType, setEditingType] = useState<ShiftType | null>(null);
   const [editingSeqPattern, setEditingSeqPattern] = useState<string | null>(null);
+  const [editingCustomPattern, setEditingCustomPattern] = useState<Pattern | null>(null);
   if (!ready) return null;
 
-  const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence);
+  const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence, settings.customPatterns);
   const sequence = pattern.sequence;
   const types = allShiftTypes(settings.customTypes);
 
@@ -58,6 +60,18 @@ function SettingsPage() {
     update({ patternOverrides: next });
   };
 
+  const saveCustomPattern = (p: Pattern) => {
+    const others = settings.customPatterns.filter((x) => x.id !== p.id);
+    update({ customPatterns: [...others, p] });
+  };
+  const deleteCustomPattern = (id: string) => {
+    update({
+      customPatterns: settings.customPatterns.filter((x) => x.id !== id),
+      ...(settings.patternId === id ? { patternId: "vigilancia", startIndex: 0 } : {}),
+    });
+  };
+  const isCustomPattern = (id: string) => settings.customPatterns.some((p) => p.id === id);
+
   return (
     <AppShell>
       <header className="px-5 pt-6 pb-2">
@@ -68,12 +82,28 @@ function SettingsPage() {
       </header>
 
       <section className="px-5 pt-4">
-        <h2 className="mb-2 text-sm font-bold text-muted-foreground">Patrón de turnos</h2>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-sm font-bold text-muted-foreground">Patrón de turnos</h2>
+          <button
+            onClick={() =>
+              setEditingCustomPattern({
+                id: `cp_${Date.now().toString(36)}`,
+                name: "",
+                description: "Patrón personalizado",
+                sequence: [],
+              })
+            }
+            className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold"
+          >
+            <Plus className="h-3 w-3" /> Nuevo
+          </button>
+        </div>
         <div className="space-y-2">
-          {DEFAULT_PATTERNS.map((base) => {
-            const p = resolvePattern(base.id, settings.patternOverrides, settings.customSequence);
+          {[...DEFAULT_PATTERNS, ...settings.customPatterns].map((base) => {
+            const p = resolvePattern(base.id, settings.patternOverrides, settings.customSequence, settings.customPatterns);
             const active = p.id === settings.patternId;
             const overridden = !!settings.patternOverrides[p.id];
+            const isCustom = isCustomPattern(p.id);
             return (
               <div
                 key={p.id}
@@ -88,7 +118,11 @@ function SettingsPage() {
                   className="flex w-full items-start justify-between text-left"
                 >
                   <div className="min-w-0">
-                    <p className="font-semibold">{p.name}{overridden && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">editado</span>}</p>
+                    <p className="font-semibold">
+                      {p.name}
+                      {overridden && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">editado</span>}
+                      {isCustom && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">personal</span>}
+                    </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{base.description}</p>
                   </div>
                   {active && <Check className="mt-1 h-4 w-4 shrink-0" style={{ color: "var(--primary)" }} />}
@@ -103,7 +137,7 @@ function SettingsPage() {
                     );
                   })}
                   <div className="ml-auto flex items-center gap-1">
-                    {overridden && (
+                    {overridden && !isCustom && (
                       <button
                         onClick={() => resetPatternSequence(p.id)}
                         className="flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-secondary"
@@ -111,12 +145,30 @@ function SettingsPage() {
                         <RotateCcw className="h-3 w-3" /> Restaurar
                       </button>
                     )}
-                    <button
-                      onClick={() => setEditingSeqPattern(p.id)}
-                      className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold"
-                    >
-                      <Pencil className="h-3 w-3" /> Editar
-                    </button>
+                    {isCustom ? (
+                      <>
+                        <button
+                          onClick={() => setEditingCustomPattern(p)}
+                          className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold"
+                        >
+                          <Pencil className="h-3 w-3" /> Editar
+                        </button>
+                        <button
+                          onClick={() => deleteCustomPattern(p.id)}
+                          className="grid h-7 w-7 place-items-center rounded-full text-destructive hover:bg-secondary"
+                          aria-label="Eliminar patrón"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        onClick={() => setEditingSeqPattern(p.id)}
+                        className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold"
+                      >
+                        <Pencil className="h-3 w-3" /> Editar
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -251,10 +303,19 @@ function SettingsPage() {
       {editingSeqPattern && (
         <SequenceSheet
           patternId={editingSeqPattern}
-          initial={resolvePattern(editingSeqPattern, settings.patternOverrides, settings.customSequence).sequence}
+          initial={resolvePattern(editingSeqPattern, settings.patternOverrides, settings.customSequence, settings.customPatterns).sequence}
           types={types}
           onClose={() => setEditingSeqPattern(null)}
           onSave={(seq) => { savePatternSequence(editingSeqPattern, seq); setEditingSeqPattern(null); }}
+        />
+      )}
+
+      {editingCustomPattern && (
+        <CustomPatternSheet
+          initial={editingCustomPattern}
+          types={types}
+          onClose={() => setEditingCustomPattern(null)}
+          onSave={(p) => { saveCustomPattern(p); setEditingCustomPattern(null); }}
         />
       )}
     </AppShell>
@@ -447,6 +508,98 @@ function SequenceSheet({
           <button
             disabled={seq.length === 0}
             onClick={() => onSave(seq)}
+            className="flex-[2] rounded-2xl py-3 font-semibold text-white disabled:opacity-50"
+            style={{ backgroundColor: "var(--primary)" }}
+          >
+            Guardar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+function CustomPatternSheet({
+  initial,
+  types,
+  onClose,
+  onSave,
+}: {
+  initial: Pattern;
+  types: ShiftType[];
+  onClose: () => void;
+  onSave: (p: Pattern) => void;
+}) {
+  const [name, setName] = useState(initial.name);
+  const [description, setDescription] = useState(initial.description);
+  const [seq, setSeq] = useState<string[]>(initial.sequence);
+  const canSave = name.trim().length > 0 && seq.length > 0;
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50" onClick={onClose}>
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(1.25rem,var(--safe-bottom))]" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted" />
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-bold">Patrón personalizado</h3>
+          <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full hover:bg-secondary"><X className="h-4 w-4" /></button>
+        </div>
+
+        <label className="mt-4 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Nombre</label>
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Ej. 20 x 4"
+          className="mt-1 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm"
+        />
+
+        <label className="mt-3 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Descripción</label>
+        <input
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Breve descripción"
+          className="mt-1 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm"
+        />
+
+        <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Secuencia · {seq.length} días</p>
+        <div className="mt-2 rounded-2xl border border-border bg-card p-3">
+          <div className="flex flex-wrap gap-1.5">
+            {seq.length === 0 && <p className="text-xs text-muted-foreground">Toca los turnos abajo para añadirlos al ciclo. Toca uno arriba para quitarlo.</p>}
+            {seq.map((c, i) => {
+              const s = types.find((t) => t.code === c);
+              return (
+                <button
+                  key={i}
+                  onClick={() => setSeq(seq.filter((_, j) => j !== i))}
+                  className="grid h-10 w-10 place-items-center rounded-xl text-xs font-bold text-white"
+                  style={{ backgroundColor: s?.color || "#8a9099" }}
+                  title="Quitar"
+                >
+                  {s?.short || c}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Añadir turno</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {types.map((t) => (
+            <button
+              key={t.code}
+              onClick={() => setSeq([...seq, t.code])}
+              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1.5 text-xs font-medium"
+            >
+              <span className="grid h-5 w-5 place-items-center rounded text-[9px] font-bold text-white" style={{ backgroundColor: t.color }}>{t.short}</span>
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-5 flex gap-3">
+          <button onClick={onClose} className="flex-1 rounded-2xl border border-border bg-card py-3 font-semibold">Cancelar</button>
+          <button
+            disabled={!canSave}
+            onClick={() => onSave({ id: initial.id, name: name.trim(), description: description.trim() || "Patrón personalizado", sequence: seq })}
             className="flex-[2] rounded-2xl py-3 font-semibold text-white disabled:opacity-50"
             style={{ backgroundColor: "var(--primary)" }}
           >

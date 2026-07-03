@@ -28,7 +28,7 @@ function DayDetail() {
   if (!ready || !eventsReady) return null;
 
   const d = new Date(date + "T00:00:00");
-  const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence);
+  const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence, settings.customPatterns);
   const shift = getShiftForDate(d, new Date(settings.referenceDate + "T00:00:00"), pattern.sequence, settings.startIndex);
   const info = resolveShift(shift, settings.customTypes);
   const infoTime = formatShiftTime(info);
