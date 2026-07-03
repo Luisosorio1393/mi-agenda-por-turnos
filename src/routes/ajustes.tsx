@@ -518,3 +518,95 @@ function SequenceSheet({
     </div>
   );
 }
+function CustomPatternSheet({
+  initial,
+  types,
+  onClose,
+  onSave,
+}: {
+  initial: Pattern;
+  types: ShiftType[];
+  onClose: () => void;
+  onSave: (p: Pattern) => void;
+}) {
+  const [name, setName] = useState(initial.name);
+  const [description, setDescription] = useState(initial.description);
+  const [seq, setSeq] = useState<string[]>(initial.sequence);
+  const canSave = name.trim().length > 0 && seq.length > 0;
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50" onClick={onClose}>
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-background p-5 pb-[max(1.25rem,var(--safe-bottom))]" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted" />
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-bold">Patrón personalizado</h3>
+          <button onClick={onClose} className="grid h-8 w-8 place-items-center rounded-full hover:bg-secondary"><X className="h-4 w-4" /></button>
+        </div>
+
+        <label className="mt-4 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Nombre</label>
+        <input
+          autoFocus
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Ej. 20 x 4"
+          className="mt-1 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm"
+        />
+
+        <label className="mt-3 block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Descripción</label>
+        <input
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Breve descripción"
+          className="mt-1 w-full rounded-xl border border-border bg-card px-3 py-2 text-sm"
+        />
+
+        <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Secuencia · {seq.length} días</p>
+        <div className="mt-2 rounded-2xl border border-border bg-card p-3">
+          <div className="flex flex-wrap gap-1.5">
+            {seq.length === 0 && <p className="text-xs text-muted-foreground">Toca los turnos abajo para añadirlos al ciclo. Toca uno arriba para quitarlo.</p>}
+            {seq.map((c, i) => {
+              const s = types.find((t) => t.code === c);
+              return (
+                <button
+                  key={i}
+                  onClick={() => setSeq(seq.filter((_, j) => j !== i))}
+                  className="grid h-10 w-10 place-items-center rounded-xl text-xs font-bold text-white"
+                  style={{ backgroundColor: s?.color || "#8a9099" }}
+                  title="Quitar"
+                >
+                  {s?.short || c}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Añadir turno</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {types.map((t) => (
+            <button
+              key={t.code}
+              onClick={() => setSeq([...seq, t.code])}
+              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1.5 text-xs font-medium"
+            >
+              <span className="grid h-5 w-5 place-items-center rounded text-[9px] font-bold text-white" style={{ backgroundColor: t.color }}>{t.short}</span>
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-5 flex gap-3">
+          <button onClick={onClose} className="flex-1 rounded-2xl border border-border bg-card py-3 font-semibold">Cancelar</button>
+          <button
+            disabled={!canSave}
+            onClick={() => onSave({ id: initial.id, name: name.trim(), description: description.trim() || "Patrón personalizado", sequence: seq })}
+            className="flex-[2] rounded-2xl py-3 font-semibold text-white disabled:opacity-50"
+            style={{ backgroundColor: "var(--primary)" }}
+          >
+            Guardar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
