@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
 import type { ShiftCode } from "./shifts";
 
 export interface Settings {
@@ -33,76 +33,109 @@ export interface PersonalEvent {
 const SETTINGS_KEY = "mi-agenda:settings";
 const EVENTS_KEY = "mi-agenda:events";
 
-function read<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return { ...fallback, ...(JSON.parse(raw) as T) } as T;
-  } catch {
-    return fallback;
-  }
+function createStore<T>(key: string, defaults: T, merge: (raw: unknown) => T) {
+  let value: T = defaults;
+  let ready = false;
+  const listeners = new Set<() => void>();
+  const notify = () => listeners.forEach((l) => l());
+
+  const load = () => {
+    if (typeof window === "undefined") return;
+    try {
+      const raw = localStorage.getItem(key);
+      value = raw ? merge(JSON.parse(raw)) : defaults;
+    } catch {
+      value = defaults;
+    }
+    ready = true;
+    notify();
+  };
+
+  const set = (next: T) => {
+    value = next;
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch {}
+    notify();
+  };
+
+  return {
+    get: () => value,
+    getReady: () => ready,
+    subscribe: (l: () => void) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    load,
+    set,
+  };
 }
 
-function readArray<T>(key: string): T[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T[]) : [];
-  } catch {
-    return [];
-  }
+const settingsStore = createStore<Settings>(
+  SETTINGS_KEY,
+  DEFAULT_SETTINGS,
+  (raw) => ({ ...DEFAULT_SETTINGS, ...(raw as Settings) }),
+);
+
+const eventsStore = createStore<PersonalEvent[]>(
+  EVENTS_KEY,
+  [],
+  (raw) => (Array.isArray(raw) ? (raw as PersonalEvent[]) : []),
+);
+
+let loaded = false;
+function ensureLoaded() {
+  if (loaded || typeof window === "undefined") return;
+  loaded = true;
+  settingsStore.load();
+  eventsStore.load();
 }
 
 export function useSettings() {
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setSettings(read(SETTINGS_KEY, DEFAULT_SETTINGS));
-    setReady(true);
-  }, []);
-
+  useEffect(ensureLoaded, []);
+  const settings = useSyncExternalStore(
+    settingsStore.subscribe,
+    settingsStore.get,
+    () => DEFAULT_SETTINGS,
+  );
+  const ready = useSyncExternalStore(
+    settingsStore.subscribe,
+    settingsStore.getReady,
+    () => false,
+  );
   const update = useCallback((patch: Partial<Settings>) => {
-    setSettings((prev) => {
-      const next = { ...prev, ...patch };
-      try {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+    settingsStore.set({ ...settingsStore.get(), ...patch });
   }, []);
-
   return { settings, update, ready };
 }
 
 export function useEvents() {
-  const [events, setEvents] = useState<PersonalEvent[]>([]);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    setEvents(readArray<PersonalEvent>(EVENTS_KEY));
-    setReady(true);
+  useEffect(ensureLoaded, []);
+  const events = useSyncExternalStore(
+    eventsStore.subscribe,
+    eventsStore.get,
+    () => [] as PersonalEvent[],
+  );
+  const ready = useSyncExternalStore(
+    eventsStore.subscribe,
+    eventsStore.getReady,
+    () => false,
+  );
+  const add = useCallback((e: Omit<PersonalEvent, "id">) => {
+    eventsStore.set([...eventsStore.get(), { ...e, id: crypto.randomUUID() }]);
   }, []);
-
-  const persist = (next: PersonalEvent[]) => {
-    setEvents(next);
-    try {
-      localStorage.setItem(EVENTS_KEY, JSON.stringify(next));
-    } catch {}
-  };
-
-  const add = (e: Omit<PersonalEvent, "id">) => {
-    const next = [...events, { ...e, id: crypto.randomUUID() }];
-    persist(next);
-  };
-
-  const remove = (id: string) => persist(events.filter((e) => e.id !== id));
-
-  const forDate = (date: string) => events.filter((e) => e.date === date);
-
+  const remove = useCallback((id: string) => {
+    eventsStore.set(eventsStore.get().filter((e) => e.id !== id));
+  }, []);
+  const forDate = useCallback(
+    (date: string) => events.filter((e) => e.date === date),
+    [events],
+  );
   return { events, add, remove, forDate, ready };
 }
+
+// silence unused
+void useState;
 
 export function useTheme() {
   const { settings, update } = useSettings();
