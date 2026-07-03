@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PATTERNS, SHIFT_INFO, type ShiftCode } from "@/lib/shifts";
+import { DEFAULT_PATTERNS, allShiftTypes, resolveShift } from "@/lib/shifts";
 import { useSettings } from "@/lib/storage";
 import { Check, ChevronRight } from "lucide-react";
 
@@ -7,12 +7,13 @@ export function Onboarding() {
   const { settings, update } = useSettings();
   const [step, setStep] = useState(0);
   const [patternId, setPatternId] = useState(settings.patternId);
-  const [customSeq, setCustomSeq] = useState<ShiftCode[]>(settings.customSequence);
+  const [customSeq, setCustomSeq] = useState<string[]>(settings.customSequence);
   const [refDate, setRefDate] = useState(settings.referenceDate);
   const [startIndex, setStartIndex] = useState(0);
 
-  const pattern = PATTERNS.find((p) => p.id === patternId)!;
+  const pattern = DEFAULT_PATTERNS.find((p) => p.id === patternId)!;
   const sequence = patternId === "custom" ? customSeq : pattern.sequence;
+  const types = settings.customTypes;
 
   const finish = () => {
     update({
@@ -70,7 +71,7 @@ export function Onboarding() {
           <h2 className="text-2xl font-extrabold">Elige tu patrón</h2>
           <p className="mt-2 text-sm text-muted-foreground">Selecciona el que corresponda a tu servicio.</p>
           <div className="mt-5 space-y-2.5">
-            {PATTERNS.map((p) => {
+            {DEFAULT_PATTERNS.map((p) => {
               const active = p.id === patternId;
               return (
                 <button
@@ -89,7 +90,7 @@ export function Onboarding() {
                   <p className="mt-1 text-xs text-muted-foreground">{p.description}</p>
                   <div className="mt-2.5 flex flex-wrap gap-1">
                     {(p.id === "custom" ? customSeq : p.sequence).map((c, i) => {
-                      const s = SHIFT_INFO[c];
+                      const s = resolveShift(c, types);
                       return (
                         <span
                           key={i}
@@ -106,7 +107,7 @@ export function Onboarding() {
             })}
           </div>
           {patternId === "custom" && (
-            <CustomEditor value={customSeq} onChange={setCustomSeq} />
+            <CustomEditor value={customSeq} onChange={setCustomSeq} allCodes={allShiftTypes(types).map((t) => t.code)} types={types} />
           )}
         </>
       )}
@@ -132,7 +133,7 @@ export function Onboarding() {
           </label>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {sequence.map((code, i) => {
-              const s = SHIFT_INFO[code];
+              const s = resolveShift(code, types);
               const active = i === startIndex;
               return (
                 <button
@@ -185,14 +186,13 @@ export function Onboarding() {
   );
 }
 
-function CustomEditor({ value, onChange }: { value: ShiftCode[]; onChange: (v: ShiftCode[]) => void }) {
-  const codes: ShiftCode[] = ["M", "T", "N", "D", "L"];
+function CustomEditor({ value, onChange, allCodes, types }: { value: string[]; onChange: (v: string[]) => void; allCodes: string[]; types: import("@/lib/shifts").ShiftType[] }) {
   return (
     <div className="mt-4 rounded-2xl border border-border bg-card p-4">
       <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Secuencia ({value.length} días)</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {value.map((c, i) => {
-          const s = SHIFT_INFO[c];
+          const s = resolveShift(c, types);
           return (
             <button
               key={i}
@@ -208,8 +208,8 @@ function CustomEditor({ value, onChange }: { value: ShiftCode[]; onChange: (v: S
       </div>
       <p className="mt-3 text-[10px] text-muted-foreground">Toca un turno para añadirlo. Toca uno de la secuencia para quitarlo.</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
-        {codes.map((c) => {
-          const s = SHIFT_INFO[c];
+        {allCodes.map((c) => {
+          const s = resolveShift(c, types);
           return (
             <button
               key={c}

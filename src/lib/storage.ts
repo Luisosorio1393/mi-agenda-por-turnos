@@ -1,22 +1,26 @@
 import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
-import type { ShiftCode } from "./shifts";
+import type { ShiftType } from "./shifts";
 
 export interface Settings {
   patternId: string;
-  customSequence: ShiftCode[];
+  customSequence: string[];
   referenceDate: string; // yyyy-mm-dd
   startIndex: number;
   theme: "light" | "dark" | "system";
   onboarded: boolean;
+  customTypes: ShiftType[];
+  patternOverrides: Record<string, { name?: string; sequence?: string[] }>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  patternId: "24x48",
+  patternId: "vigilancia",
   customSequence: ["M", "L"],
   referenceDate: new Date().toISOString().slice(0, 10),
   startIndex: 0,
   theme: "system",
   onboarded: false,
+  customTypes: [],
+  patternOverrides: {},
 };
 
 export type EventType = "cita" | "cumple" | "recordatorio" | "otro";

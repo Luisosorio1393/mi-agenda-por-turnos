@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ChevronLeft, Trash2, Calendar, Cake, Bell, Sparkles, Plus } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useSettings, useEvents, type EventType } from "@/lib/storage";
-import { PATTERNS, SHIFT_INFO, getShiftForDate } from "@/lib/shifts";
+import { resolvePattern, resolveShift, formatShiftTime, getShiftForDate } from "@/lib/shifts";
 
 export const Route = createFileRoute("/dia/$date")({
   component: DayDetail,
@@ -26,10 +26,10 @@ function DayDetail() {
   if (!ready || !eventsReady) return null;
 
   const d = new Date(date + "T00:00:00");
-  const pattern = PATTERNS.find((p) => p.id === settings.patternId)!;
-  const sequence = pattern.id === "custom" ? settings.customSequence : pattern.sequence;
-  const shift = getShiftForDate(d, new Date(settings.referenceDate + "T00:00:00"), sequence, settings.startIndex);
-  const info = SHIFT_INFO[shift];
+  const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence);
+  const shift = getShiftForDate(d, new Date(settings.referenceDate + "T00:00:00"), pattern.sequence, settings.startIndex);
+  const info = resolveShift(shift, settings.customTypes);
+  const infoTime = formatShiftTime(info);
   const dayEvents = forDate(date);
 
   const changeDay = (delta: number) => {
@@ -67,7 +67,7 @@ function DayDetail() {
         >
           <p className="text-xs font-medium opacity-80">Turno</p>
           <p className="mt-1 text-3xl font-extrabold">{info.label}</p>
-          {info.time && <p className="mt-1 text-sm opacity-90">{info.time}</p>}
+          {infoTime && <p className="mt-1 text-sm opacity-90">{infoTime}</p>}
           {!info.isWork && <p className="mt-1 text-sm opacity-90">Descanso</p>}
         </div>
       </section>
