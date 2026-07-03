@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useSettings, useEvents } from "@/lib/storage";
-import { PATTERNS, SHIFT_INFO, getShiftForDate, type ShiftCode } from "@/lib/shifts";
+import { resolvePattern, resolveShift, formatShiftTime, getShiftForDate } from "@/lib/shifts";
 import { Onboarding } from "@/components/Onboarding";
 
 export const Route = createFileRoute("/")({
@@ -54,17 +54,18 @@ function Home() {
   if (!ready) return null;
   if (!settings.onboarded) return <Onboarding />;
 
-  const pattern = PATTERNS.find((p) => p.id === settings.patternId) ?? PATTERNS[0];
-  const sequence = pattern.id === "custom" ? settings.customSequence : pattern.sequence;
+  const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence);
+  const sequence = pattern.sequence;
   const refDate = new Date(settings.referenceDate + "T00:00:00");
 
   const workDays = days.filter((c) => c.inMonth).reduce((acc, c) => {
     const s = getShiftForDate(c.date, refDate, sequence, settings.startIndex);
-    return acc + (SHIFT_INFO[s].isWork ? 1 : 0);
+    return acc + (resolveShift(s, settings.customTypes).isWork ? 1 : 0);
   }, 0);
 
   const shiftForToday = getShiftForDate(today, refDate, sequence, settings.startIndex);
-  const info = SHIFT_INFO[shiftForToday];
+  const info = resolveShift(shiftForToday, settings.customTypes);
+  const infoTime = formatShiftTime(info);
 
   return (
     <AppShell>
@@ -89,7 +90,7 @@ function Home() {
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">Hoy</p>
             <p className="truncate text-base font-semibold">{info.label}</p>
-            {info.time && <p className="text-xs text-muted-foreground">{info.time}</p>}
+            {infoTime && <p className="text-xs text-muted-foreground">{infoTime}</p>}
           </div>
         </button>
       </header>
@@ -123,7 +124,7 @@ function Home() {
         <div className="grid grid-cols-7 gap-1">
           {days.map(({ date, inMonth }, i) => {
             const shift = getShiftForDate(date, refDate, sequence, settings.startIndex);
-            const s = SHIFT_INFO[shift];
+            const s = resolveShift(shift, settings.customTypes);
             const key = toKey(date);
             const isToday = key === toKey(today);
             const hasEvent = events.some((e) => e.date === key);
@@ -173,7 +174,7 @@ function Home() {
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {Array.from(new Set(sequence)).map((code) => {
-              const s = SHIFT_INFO[code as ShiftCode];
+              const s = resolveShift(code, settings.customTypes);
               return (
                 <span
                   key={code}
