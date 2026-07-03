@@ -4,6 +4,7 @@ import { ChevronLeft, Trash2, Calendar, Cake, Bell, Sparkles, Plus } from "lucid
 import { AppShell } from "@/components/AppShell";
 import { useSettings, useEvents, type EventType } from "@/lib/storage";
 import { resolvePattern, resolveShift, formatShiftTime, getShiftForDate } from "@/lib/shifts";
+import { EventSavedInterstitial } from "@/components/EventSavedInterstitial";
 
 export const Route = createFileRoute("/dia/$date")({
   component: DayDetail,
@@ -22,6 +23,7 @@ function DayDetail() {
   const { forDate, add, remove, ready: eventsReady } = useEvents();
   const navigate = useNavigate();
   const [showAdd, setShowAdd] = useState(false);
+  const [showInterstitial, setShowInterstitial] = useState(false);
 
   if (!ready || !eventsReady) return null;
 
@@ -122,9 +124,11 @@ function DayDetail() {
           onSave={(e) => {
             add(e);
             setShowAdd(false);
+            setShowInterstitial(true);
           }}
         />
       )}
+      {showInterstitial && <EventSavedInterstitial onClose={() => setShowInterstitial(false)} />}
     </AppShell>
   );
 }
