@@ -54,7 +54,7 @@ function Home() {
   if (!ready) return null;
   if (!settings.onboarded) return <Onboarding />;
 
-  const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence);
+  const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence, settings.customPatterns);
   const sequence = pattern.sequence;
   const refDate = new Date(settings.referenceDate + "T00:00:00");
 

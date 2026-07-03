@@ -24,7 +24,7 @@ function SettingsPage() {
   const [editingSeqPattern, setEditingSeqPattern] = useState<string | null>(null);
   if (!ready) return null;
 
-  const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence);
+  const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence, settings.customPatterns);
   const sequence = pattern.sequence;
   const types = allShiftTypes(settings.customTypes);
 
