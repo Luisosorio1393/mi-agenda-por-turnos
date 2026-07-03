@@ -10,6 +10,7 @@ import {
   resolveShift,
   formatShiftTime,
   type ShiftType,
+  type Pattern,
 } from "@/lib/shifts";
 import { Sun, Moon, Monitor, Check, Pencil, Plus, Trash2, X, RotateCcw } from "lucide-react";
 
@@ -22,6 +23,7 @@ function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const [editingType, setEditingType] = useState<ShiftType | null>(null);
   const [editingSeqPattern, setEditingSeqPattern] = useState<string | null>(null);
+  const [editingCustomPattern, setEditingCustomPattern] = useState<Pattern | null>(null);
   if (!ready) return null;
 
   const pattern = resolvePattern(settings.patternId, settings.patternOverrides, settings.customSequence, settings.customPatterns);
@@ -58,6 +60,18 @@ function SettingsPage() {
     update({ patternOverrides: next });
   };
 
+  const saveCustomPattern = (p: Pattern) => {
+    const others = settings.customPatterns.filter((x) => x.id !== p.id);
+    update({ customPatterns: [...others, p] });
+  };
+  const deleteCustomPattern = (id: string) => {
+    update({
+      customPatterns: settings.customPatterns.filter((x) => x.id !== id),
+      ...(settings.patternId === id ? { patternId: "vigilancia", startIndex: 0 } : {}),
+    });
+  };
+  const isCustomPattern = (id: string) => settings.customPatterns.some((p) => p.id === id);
+
   return (
     <AppShell>
       <header className="px-5 pt-6 pb-2">
@@ -68,12 +82,28 @@ function SettingsPage() {
       </header>
 
       <section className="px-5 pt-4">
-        <h2 className="mb-2 text-sm font-bold text-muted-foreground">Patrón de turnos</h2>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-sm font-bold text-muted-foreground">Patrón de turnos</h2>
+          <button
+            onClick={() =>
+              setEditingCustomPattern({
+                id: `cp_${Date.now().toString(36)}`,
+                name: "",
+                description: "Patrón personalizado",
+                sequence: [],
+              })
+            }
+            className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold"
+          >
+            <Plus className="h-3 w-3" /> Nuevo
+          </button>
+        </div>
         <div className="space-y-2">
-          {DEFAULT_PATTERNS.map((base) => {
-            const p = resolvePattern(base.id, settings.patternOverrides, settings.customSequence);
+          {[...DEFAULT_PATTERNS, ...settings.customPatterns].map((base) => {
+            const p = resolvePattern(base.id, settings.patternOverrides, settings.customSequence, settings.customPatterns);
             const active = p.id === settings.patternId;
             const overridden = !!settings.patternOverrides[p.id];
+            const isCustom = isCustomPattern(p.id);
             return (
               <div
                 key={p.id}
@@ -88,7 +118,11 @@ function SettingsPage() {
                   className="flex w-full items-start justify-between text-left"
                 >
                   <div className="min-w-0">
-                    <p className="font-semibold">{p.name}{overridden && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">editado</span>}</p>
+                    <p className="font-semibold">
+                      {p.name}
+                      {overridden && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">editado</span>}
+                      {isCustom && <span className="ml-2 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">personal</span>}
+                    </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">{base.description}</p>
                   </div>
                   {active && <Check className="mt-1 h-4 w-4 shrink-0" style={{ color: "var(--primary)" }} />}
@@ -103,7 +137,7 @@ function SettingsPage() {
                     );
                   })}
                   <div className="ml-auto flex items-center gap-1">
-                    {overridden && (
+                    {overridden && !isCustom && (
                       <button
                         onClick={() => resetPatternSequence(p.id)}
                         className="flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-secondary"
@@ -111,12 +145,30 @@ function SettingsPage() {
                         <RotateCcw className="h-3 w-3" /> Restaurar
                       </button>
                     )}
-                    <button
-                      onClick={() => setEditingSeqPattern(p.id)}
-                      className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold"
-                    >
-                      <Pencil className="h-3 w-3" /> Editar
-                    </button>
+                    {isCustom ? (
+                      <>
+                        <button
+                          onClick={() => setEditingCustomPattern(p)}
+                          className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold"
+                        >
+                          <Pencil className="h-3 w-3" /> Editar
+                        </button>
+                        <button
+                          onClick={() => deleteCustomPattern(p.id)}
+                          className="grid h-7 w-7 place-items-center rounded-full text-destructive hover:bg-secondary"
+                          aria-label="Eliminar patrón"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        onClick={() => setEditingSeqPattern(p.id)}
+                        className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold"
+                      >
+                        <Pencil className="h-3 w-3" /> Editar
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -251,10 +303,19 @@ function SettingsPage() {
       {editingSeqPattern && (
         <SequenceSheet
           patternId={editingSeqPattern}
-          initial={resolvePattern(editingSeqPattern, settings.patternOverrides, settings.customSequence).sequence}
+          initial={resolvePattern(editingSeqPattern, settings.patternOverrides, settings.customSequence, settings.customPatterns).sequence}
           types={types}
           onClose={() => setEditingSeqPattern(null)}
           onSave={(seq) => { savePatternSequence(editingSeqPattern, seq); setEditingSeqPattern(null); }}
+        />
+      )}
+
+      {editingCustomPattern && (
+        <CustomPatternSheet
+          initial={editingCustomPattern}
+          types={types}
+          onClose={() => setEditingCustomPattern(null)}
+          onSave={(p) => { saveCustomPattern(p); setEditingCustomPattern(null); }}
         />
       )}
     </AppShell>
