@@ -12,7 +12,7 @@ import {
   type ShiftType,
   type Pattern,
 } from "@/lib/shifts";
-import { Sun, Moon, Monitor, Check, Pencil, Plus, Trash2, X, RotateCcw } from "lucide-react";
+import { Sun, Moon, Monitor, Check, Pencil, Plus, Trash2, X, RotateCcw, RefreshCcw } from "lucide-react";
 
 export const Route = createFileRoute("/ajustes")({
   component: SettingsPage,
@@ -288,6 +288,29 @@ function SettingsPage() {
 
       <section className="px-5 pt-6 pb-2">
         <p className="text-center text-xs text-muted-foreground">Mi Agenda · v1.1</p>
+      </section>
+
+      <section className="px-5 pb-4">
+        <button
+          onClick={() => {
+            if (typeof window === "undefined") return;
+            const ok = window.confirm(
+              "¿Reiniciar la app? Se borrarán tu configuración, eventos y patrones personalizados. Esta acción no se puede deshacer.",
+            );
+            if (!ok) return;
+            try {
+              localStorage.removeItem("mi-agenda:settings");
+              localStorage.removeItem("mi-agenda:events");
+            } catch {}
+            window.location.href = "/";
+          }}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 py-3 text-sm font-semibold text-destructive active:scale-[0.98]"
+        >
+          <RefreshCcw className="h-4 w-4" /> Reiniciar app
+        </button>
+        <p className="mt-2 text-center text-[11px] text-muted-foreground">
+          Vuelve al estado inicial como recién instalada.
+        </p>
       </section>
 
       {editingType && (
