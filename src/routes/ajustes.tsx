@@ -83,7 +83,7 @@ function SettingsPage() {
 
       <section className="px-5 pt-4">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-muted-foreground">Patrón de turnos</h2>
+          <h2 className="text-lg font-bold">Patrón de turnos</h2>
           <button
             onClick={() =>
               setEditingCustomPattern({
@@ -179,7 +179,44 @@ function SettingsPage() {
 
       <section className="px-5 pt-6">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-muted-foreground">Tipos de turno</h2>
+          <h2 className="text-lg font-bold">¿Qué turno te tocó en esta fecha?</h2>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <input
+            type="date"
+            value={settings.referenceDate}
+            onChange={(e) => update({ referenceDate: e.target.value })}
+            className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-primary"
+          />
+          <p className="mt-2 text-xs text-muted-foreground">Ese día te tocó:</p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {sequence.map((code, i) => {
+              const s = resolveShift(code, settings.customTypes);
+              const active = i === settings.startIndex;
+              return (
+                <button
+                  key={i}
+                  onClick={() => update({ startIndex: i })}
+                  className="flex items-center gap-2 rounded-xl border p-2 text-left text-xs"
+                  style={{
+                    borderColor: active ? "var(--primary)" : "var(--border)",
+                    backgroundColor: active ? "color-mix(in oklab, var(--primary) 10%, transparent)" : "transparent",
+                  }}
+                >
+                  <span className="grid h-7 w-7 place-items-center rounded-md text-[10px] font-bold text-white" style={{ backgroundColor: s.color }}>
+                    {s.short}
+                  </span>
+                  {s.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-5 pt-6">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-lg font-bold">Tipos de turno</h2>
           <button
             onClick={() => setEditingType({ code: "", label: "", short: "", color: "#4a5bcc", startTime: "08:00", endTime: "16:00", isWork: true })}
             className="flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold"
@@ -224,42 +261,7 @@ function SettingsPage() {
       </section>
 
       <section className="px-5 pt-6">
-        <h2 className="mb-2 text-sm font-bold text-muted-foreground">Fecha de referencia</h2>
-        <div className="rounded-2xl border border-border bg-card p-4">
-          <input
-            type="date"
-            value={settings.referenceDate}
-            onChange={(e) => update({ referenceDate: e.target.value })}
-            className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-          <p className="mt-2 text-xs text-muted-foreground">Ese día te tocó:</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {sequence.map((code, i) => {
-              const s = resolveShift(code, settings.customTypes);
-              const active = i === settings.startIndex;
-              return (
-                <button
-                  key={i}
-                  onClick={() => update({ startIndex: i })}
-                  className="flex items-center gap-2 rounded-xl border p-2 text-left text-xs"
-                  style={{
-                    borderColor: active ? "var(--primary)" : "var(--border)",
-                    backgroundColor: active ? "color-mix(in oklab, var(--primary) 10%, transparent)" : "transparent",
-                  }}
-                >
-                  <span className="grid h-7 w-7 place-items-center rounded-md text-[10px] font-bold text-white" style={{ backgroundColor: s.color }}>
-                    {s.short}
-                  </span>
-                  {s.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 pt-6">
-        <h2 className="mb-2 text-sm font-bold text-muted-foreground">Apariencia</h2>
+        <h2 className="mb-2 text-lg font-bold">Apariencia</h2>
         <div className="grid grid-cols-3 gap-2">
           {[
             { id: "light", label: "Claro", icon: Sun },
