@@ -99,43 +99,51 @@ export function Onboarding() {
 
       {step === 2 && (
         <>
-          <h2 className="text-2xl font-extrabold">Fecha</h2>
+          <h2 className="text-2xl font-extrabold">¿Qué turno te tocó en esta fecha?</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Elige un día que sepas con seguridad.
+            Selecciona un día que recuerdes con seguridad.
           </p>
-          <input
-            type="date"
-            value={refDate}
-            onChange={(e) => setRefDate(e.target.value)}
-            className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-primary"
-          />
+          <div className="mt-5 flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+            <span className="text-lg">📅</span>
+            <input
+              type="date"
+              value={refDate}
+              onChange={(e) => setRefDate(e.target.value)}
+              className="w-full bg-transparent text-base font-medium focus:outline-none"
+            />
+          </div>
 
-          <h3 className="mt-8 text-xl font-extrabold">¿Qué turno realizaste?</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Selecciona el turno de ese día.</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {sequence.map((code, i) => {
+          <p className="mt-6 flex items-center gap-2 text-sm font-semibold">
+            <span>✅</span> Ese día trabajé:
+          </p>
+          <div className="mt-3 space-y-2">
+            {Array.from(new Set(sequence)).map((code) => {
               const s = resolveShift(code, types);
-              const active = i === startIndex;
+              const firstIdx = sequence.indexOf(code);
+              const active = firstIdx === startIndex;
               return (
                 <button
-                  key={i}
-                  onClick={() => setStartIndex(i)}
-                  className="flex items-center gap-3 rounded-2xl border p-3 text-left transition"
+                  key={code}
+                  onClick={() => setStartIndex(firstIdx)}
+                  className="flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition"
                   style={{
                     borderColor: active ? "var(--primary)" : "var(--border)",
                     backgroundColor: active ? "color-mix(in oklab, var(--primary) 10%, transparent)" : "var(--card)",
                   }}
                 >
+                  <span
+                    className="grid h-5 w-5 shrink-0 place-items-center rounded-full border-2"
+                    style={{ borderColor: active ? "var(--primary)" : "var(--border)" }}
+                  >
+                    {active && <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: "var(--primary)" }} />}
+                  </span>
                   <div
                     className="grid h-9 w-9 place-items-center rounded-lg text-sm font-bold text-white"
                     style={{ backgroundColor: s.color }}
                   >
                     {s.short}
                   </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{s.label}</p>
-                    <p className="text-[10px] text-muted-foreground">Posición {i + 1}</p>
-                  </div>
+                  <p className="text-sm font-semibold">{s.label}</p>
                 </button>
               );
             })}
