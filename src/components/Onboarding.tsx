@@ -87,21 +87,6 @@ export function Onboarding() {
                     <p className="font-semibold">{p.name}</p>
                     {active && <Check className="h-4 w-4" style={{ color: "var(--primary)" }} />}
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">{p.description}</p>
-                  <div className="mt-2.5 flex flex-wrap gap-1">
-                    {(p.id === "custom" ? customSeq : p.sequence).map((c, i) => {
-                      const s = resolveShift(c, types);
-                      return (
-                        <span
-                          key={i}
-                          className="grid h-6 w-6 place-items-center rounded-md text-[10px] font-bold text-white"
-                          style={{ backgroundColor: s.color }}
-                        >
-                          {s.short}
-                        </span>
-                      );
-                    })}
-                  </div>
                 </button>
               );
             })}
@@ -114,23 +99,19 @@ export function Onboarding() {
 
       {step === 2 && (
         <>
-          <h2 className="text-2xl font-extrabold">Fecha de referencia</h2>
+          <h2 className="text-2xl font-extrabold">Fecha</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Elige un día que sepas con seguridad e indica qué turno te tocó.
+            Elige un día que sepas con seguridad.
           </p>
-          <label className="mt-6 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Día conocido
-          </label>
           <input
             type="date"
             value={refDate}
             onChange={(e) => setRefDate(e.target.value)}
-            className="mt-2 w-full rounded-2xl border border-border bg-card px-4 py-3.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-primary"
+            className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-primary"
           />
 
-          <label className="mt-6 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Ese día te tocó
-          </label>
+          <h3 className="mt-8 text-xl font-extrabold">¿Qué turno realizaste?</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Selecciona el turno de ese día.</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             {sequence.map((code, i) => {
               const s = resolveShift(code, types);
