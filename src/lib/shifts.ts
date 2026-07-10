@@ -60,8 +60,8 @@ export const DEFAULT_PATTERNS: Pattern[] = [
   {
     id: "15x2",
     name: "15 x 2",
-    description: "14 días de trabajo (lun–dom–vie), descanso sáb–dom",
-    sequence: ["M","M","M","M","M","M","M","M","M","M","M","M","M","M","L","L"],
+    description: "12 días de trabajo, 2 días libres",
+    sequence: ["M","M","M","M","M","M","M","M","M","M","M","M","L","L"],
   },
   {
     id: "30x5",
