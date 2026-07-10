@@ -86,8 +86,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Mi Agenda — Turnos rotativos" },
       { name: "twitter:description", content: "Calendario inteligente para turnos rotativos: policía, militar, seguridad y sanitarios. Genera automáticamente tus días de trabajo y descanso." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/pAsYwDggQSO4qyQTzmXzVKdSFyx1/social-images/social-1783067687194-descarga.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/pAsYwDggQSO4qyQTzmXzVKdSFyx1/social-images/social-1783067687194-descarga.webp" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/pAsYwDggQSO4qyQTzmXzVKdSFyx1/social-images/social-1783718747883-Designer_(2).webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/pAsYwDggQSO4qyQTzmXzVKdSFyx1/social-images/social-1783718747883-Designer_(2).webp" },
     ],
     links: [
       {
@@ -97,7 +97,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
   shellComponent: RootShell,
