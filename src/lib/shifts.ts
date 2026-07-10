@@ -15,7 +15,7 @@ export const DEFAULT_SHIFT_TYPES: ShiftType[] = [
   { code: "M",  label: "Mañana",         short: "M",   color: "#e8a83b", startTime: "06:00", endTime: "14:00", isWork: true },
   { code: "T",  label: "Tarde",          short: "T",   color: "#e5643a", startTime: "14:00", endTime: "22:00", isWork: true },
   { code: "N",  label: "Noche",          short: "N",   color: "#4a5bcc", startTime: "22:00", endTime: "06:00", isWork: true },
-  { code: "D",  label: "24 horas",       short: "24",  color: "#c94a8a", startTime: "08:00", endTime: "08:00", isWork: true },
+  { code: "D",  label: "24 horas",       short: "J",   color: "#c94a8a", startTime: "08:00", endTime: "08:00", isWork: true },
   { code: "MN", label: "Mañana + Noche", short: "M+N", color: "#7a4acc", startTime: "06:30", endTime: "14:00", extraRange: "22:00 – 06:30", isWork: true },
   { code: "L",  label: "Libre",          short: "L",   color: "#5eb583", isWork: false },
   { code: "V",  label: "Vacaciones",     short: "V",   color: "#8a9099", isWork: false },
