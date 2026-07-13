@@ -53,31 +53,34 @@ export interface Pattern {
 export const DEFAULT_PATTERNS: Pattern[] = [
   {
     id: "vigilancia",
-    name: "Vigilancia (T · M+N · L)",
+    name: "Turno de vigilancia",
     description: "Tarde, mañana + noche, libre — ciclo de 3 días",
     sequence: ["T", "MN", "L"],
   },
   {
     id: "15x2",
-    name: "15 x 2",
+    name: "Turno 15 x 2",
     description: "12 días de trabajo, 2 días libres",
     sequence: ["M","M","M","M","M","M","M","M","M","M","M","M","L","L"],
   },
   {
+    id: "25x5",
+    name: "Turno 25 x 5",
+    description: "25 días de trabajo (24h), 5 días libres",
+    sequence: [...Array(25).fill("D"), ...Array(5).fill("L")],
+  },
+  {
     id: "30x5",
-    name: "30 x 5",
+    name: "Turno 30 x 5",
     description: "30 días de trabajo (24h), 5 días libres",
     sequence: [...Array(30).fill("D"), ...Array(5).fill("L")],
   },
   {
     id: "45x7",
-    name: "45 x 7",
+    name: "Turno 45 x 7",
     description: "45 días de trabajo (24h), 7 días libres",
     sequence: [...Array(45).fill("D"), ...Array(7).fill("L")],
   },
-  { id: "24x48", name: "24 x 48", description: "1 día de trabajo (24h), 2 días libres", sequence: ["D", "L", "L"] },
-  { id: "12x12", name: "12 x 12 (día/noche)", description: "Día, noche, 2 libres", sequence: ["M", "N", "L", "L"] },
-  { id: "quinta", name: "Quinta (policía)", description: "M, T, N, N, L, L, L", sequence: ["M", "T", "N", "N", "L", "L", "L"] },
   { id: "custom", name: "Personalizado", description: "Define tu propia secuencia", sequence: ["M", "L"] },
 ];
 

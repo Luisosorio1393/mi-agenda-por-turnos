@@ -77,22 +77,33 @@ function Home() {
           Mi Agenda
         </h1>
 
-        <button
-          onClick={() => navigate({ to: "/dia/$date", params: { date: toKey(today) } })}
-          className="mt-5 flex w-full items-center gap-4 rounded-3xl border border-border/50 bg-card p-4 text-left shadow-sm active:scale-[0.99] transition"
-        >
-          <div
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-lg font-bold text-white"
-            style={{ backgroundColor: info.color }}
+        <div className="mt-5 flex items-center gap-4 rounded-3xl border border-border/50 bg-card p-4 shadow-sm">
+          <button
+            onClick={() => navigate({ to: "/dia/$date", params: { date: toKey(today) } })}
+            className="flex flex-1 items-center gap-4 text-left active:scale-[0.99] transition"
           >
-            {info.short}
-          </div>
-          <div className="min-w-0">
-            <p className="text-xs text-muted-foreground">Hoy</p>
-            <p className="truncate text-base font-semibold">{info.label}</p>
-            {infoTime && <p className="text-xs text-muted-foreground">{infoTime}</p>}
-          </div>
-        </button>
+            <div
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-lg font-bold text-white"
+              style={{ backgroundColor: info.color }}
+            >
+              {info.short}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">Hoy</p>
+              <p className="truncate text-base font-semibold">{info.label}</p>
+              {infoTime && <p className="text-xs text-muted-foreground">{infoTime}</p>}
+            </div>
+          </button>
+          <Link
+            to="/dia/$date"
+            params={{ date: toKey(today) }}
+            aria-label="Añadir evento hoy"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white shadow-sm active:scale-95"
+            style={{ backgroundColor: "var(--primary)" }}
+          >
+            <Plus className="h-4 w-4" />
+          </Link>
+        </div>
       </header>
 
       <section className="px-5 pt-2">
@@ -190,15 +201,6 @@ function Home() {
         </div>
       </section>
 
-      <Link
-        to="/dia/$date"
-        params={{ date: toKey(today) }}
-        className="fixed bottom-24 right-1/2 z-40 grid h-14 w-14 translate-x-[calc(50%+calc(min(100vw,28rem)/2)-1rem-1.75rem)] place-items-center rounded-full text-white shadow-lg active:scale-95"
-        style={{ backgroundColor: "var(--primary)" }}
-        aria-label="Añadir evento hoy"
-      >
-        <Plus className="h-6 w-6" />
-      </Link>
     </AppShell>
   );
 }

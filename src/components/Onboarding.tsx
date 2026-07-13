@@ -14,13 +14,19 @@ export function Onboarding() {
   const pattern = DEFAULT_PATTERNS.find((p) => p.id === patternId)!;
   const sequence = patternId === "custom" ? customSeq : pattern.sequence;
   const types = settings.customTypes;
+  const isVigilancia = patternId === "vigilancia";
+  const isCustom = patternId === "custom";
+  const useLastRestFlow = !isVigilancia && !isCustom;
 
   const finish = () => {
+    // Para patrones tipo "N x M": la fecha de referencia es el último día de
+    // descanso, así el día siguiente arranca la secuencia de trabajo.
+    const computedStart = useLastRestFlow ? sequence.length - 1 : startIndex;
     update({
       patternId,
       customSequence: customSeq,
       referenceDate: refDate,
-      startIndex,
+      startIndex: computedStart,
       onboarded: true,
     });
   };
@@ -68,7 +74,7 @@ export function Onboarding() {
 
       {step === 1 && (
         <>
-          <h2 className="text-2xl font-extrabold">Elige tu patrón</h2>
+          <h2 className="text-2xl font-extrabold">Elige tu turno</h2>
           <p className="mt-2 text-sm text-muted-foreground">Selecciona el que corresponda a tu servicio.</p>
           <div className="mt-5 space-y-2.5">
             {DEFAULT_PATTERNS.map((p) => {
@@ -99,9 +105,15 @@ export function Onboarding() {
 
       {step === 2 && (
         <>
-          <h2 className="text-2xl font-extrabold">¿Qué turno te tocó en esta fecha?</h2>
+          <h2 className="text-2xl font-extrabold">
+            {useLastRestFlow
+              ? "¿Cuándo fue tu último día de descanso?"
+              : "¿Qué turno te tocó en esta fecha?"}
+          </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Selecciona un día que recuerdes con seguridad.
+            {useLastRestFlow
+              ? "A partir del día siguiente calcularemos tu ciclo de trabajo y descanso."
+              : "Selecciona un día que recuerdes con seguridad."}
           </p>
           <div className="mt-5 flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
             <span className="text-lg">📅</span>
@@ -113,10 +125,12 @@ export function Onboarding() {
             />
           </div>
 
-          <p className="mt-6 flex items-center gap-2 text-sm font-semibold">
-            <span>✅</span> Ese día trabajé:
-          </p>
-          <div className="mt-3 space-y-2">
+          {!useLastRestFlow && (
+            <>
+              <p className="mt-6 flex items-center gap-2 text-sm font-semibold">
+                <span>✅</span> Ese día trabajé:
+              </p>
+              <div className="mt-3 space-y-2">
             {Array.from(new Set(sequence)).map((code) => {
               const s = resolveShift(code, types);
               const firstIdx = sequence.indexOf(code);
@@ -147,7 +161,9 @@ export function Onboarding() {
                 </button>
               );
             })}
-          </div>
+              </div>
+            </>
+          )}
         </>
       )}
 
