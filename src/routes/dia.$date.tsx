@@ -8,6 +8,18 @@ import { EventSavedInterstitial } from "@/components/EventSavedInterstitial";
 
 export const Route = createFileRoute("/dia/$date")({
   component: DayDetail,
+  head: ({ params }) => ({
+    meta: [
+      { title: `Detalle del turno — ${params.date} — Mi Agenda` },
+      { name: "description", content: `Detalle del turno del día ${params.date}: información del turno asignado y eventos personales para esta fecha.` },
+      { property: "og:title", content: `Detalle del turno — ${params.date}` },
+      { property: "og:description", content: `Detalle del turno del día ${params.date}: información del turno asignado y eventos personales para esta fecha.` },
+      { property: "og:url", content: `https://mi-agenda-por-turnos.lovable.app/dia/${params.date}` },
+      { property: "og:type", content: "website" },
+      { name: "robots", content: "noindex" },
+    ],
+    links: [{ rel: "canonical", href: `https://mi-agenda-por-turnos.lovable.app/dia/${params.date}` }],
+  }),
 });
 
 const TYPE_META: Record<EventType, { label: string; icon: typeof Calendar; color: string }> = {
@@ -57,6 +69,7 @@ function DayDetail() {
         <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
           {d.toLocaleDateString("es-ES", { weekday: "long" })}
         </p>
+        <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Detalle del turno</p>
         <h1 className="text-3xl font-extrabold" style={{ fontFamily: "Space Grotesk" }}>
           {d.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}
         </h1>
