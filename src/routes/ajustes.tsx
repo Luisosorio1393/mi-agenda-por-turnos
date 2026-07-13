@@ -16,6 +16,17 @@ import { Sun, Moon, Monitor, Check, Pencil, Plus, Trash2, X, RotateCcw, RefreshC
 
 export const Route = createFileRoute("/ajustes")({
   component: SettingsPage,
+  head: () => ({
+    meta: [
+      { title: "Ajustes — Mi Agenda" },
+      { name: "description", content: "Configura tu patrón de turnos, la fecha de referencia, los tipos de turno personalizados y la apariencia de la aplicación." },
+      { property: "og:title", content: "Ajustes — Mi Agenda" },
+      { property: "og:description", content: "Configura tu patrón de turnos, la fecha de referencia, los tipos de turno personalizados y la apariencia de la aplicación." },
+      { property: "og:url", content: "https://mi-agenda-por-turnos.lovable.app/ajustes" },
+      { property: "og:type", content: "website" },
+    ],
+    links: [{ rel: "canonical", href: "https://mi-agenda-por-turnos.lovable.app/ajustes" }],
+  }),
 });
 
 function SettingsPage() {
@@ -77,7 +88,7 @@ function SettingsPage() {
       <header className="px-5 pt-6 pb-2">
         <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Configuración</p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight" style={{ fontFamily: "Space Grotesk" }}>
-          Ajustes
+          Configuración de Turnos
         </h1>
       </header>
 

@@ -9,11 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as EventosRouteImport } from './routes/eventos'
 import { Route as AjustesRouteImport } from './routes/ajustes'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DiaDateRouteImport } from './routes/dia.$date'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventosRoute = EventosRouteImport.update({
   id: '/eventos',
   path: '/eventos',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ajustes': typeof AjustesRoute
   '/eventos': typeof EventosRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dia/$date': typeof DiaDateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ajustes': typeof AjustesRoute
   '/eventos': typeof EventosRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dia/$date': typeof DiaDateRoute
 }
 export interface FileRoutesById {
@@ -52,25 +60,34 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/ajustes': typeof AjustesRoute
   '/eventos': typeof EventosRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dia/$date': typeof DiaDateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/ajustes' | '/eventos' | '/dia/$date'
+  fullPaths: '/' | '/ajustes' | '/eventos' | '/sitemap.xml' | '/dia/$date'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/ajustes' | '/eventos' | '/dia/$date'
-  id: '__root__' | '/' | '/ajustes' | '/eventos' | '/dia/$date'
+  to: '/' | '/ajustes' | '/eventos' | '/sitemap.xml' | '/dia/$date'
+  id: '__root__' | '/' | '/ajustes' | '/eventos' | '/sitemap.xml' | '/dia/$date'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AjustesRoute: typeof AjustesRoute
   EventosRoute: typeof EventosRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   DiaDateRoute: typeof DiaDateRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/eventos': {
       id: '/eventos'
       path: '/eventos'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AjustesRoute: AjustesRoute,
   EventosRoute: EventosRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   DiaDateRoute: DiaDateRoute,
 }
 export const routeTree = rootRouteImport

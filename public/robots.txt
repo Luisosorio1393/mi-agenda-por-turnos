@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mi-agenda-por-turnos.lovable.app/sitemap.xml

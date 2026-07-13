@@ -1,0 +1,11 @@
+# Mi Agenda
+
+> Calendario inteligente para turnos rotativos (vigilancia, 15x2, 25x5, 30x5, 45x7). Genera automáticamente los días de trabajo y descanso a partir de una fecha de referencia.
+
+Mi Agenda es una aplicación web para personal con turnos rotativos —policías, militares, personal de seguridad y sanitarios— que calcula el patrón de trabajo/descanso y permite anotar eventos personales sobre el calendario.
+
+## Pages
+
+- [Calendario](/): vista mensual con el turno de cada día y los eventos personales.
+- [Eventos](/eventos): lista de eventos próximos y pasados guardados por el usuario.
+- [Ajustes](/ajustes): configuración del patrón de turnos, tipos de turno, fecha de referencia y apariencia.

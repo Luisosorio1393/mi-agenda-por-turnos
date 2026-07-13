@@ -6,6 +6,17 @@ import type { EventType } from "@/lib/storage";
 
 export const Route = createFileRoute("/eventos")({
   component: EventsList,
+  head: () => ({
+    meta: [
+      { title: "Eventos — Mi Agenda" },
+      { name: "description", content: "Lista de tus eventos próximos y pasados: citas, cumpleaños y recordatorios anotados sobre tu calendario de turnos." },
+      { property: "og:title", content: "Eventos — Mi Agenda" },
+      { property: "og:description", content: "Lista de tus eventos próximos y pasados: citas, cumpleaños y recordatorios anotados sobre tu calendario de turnos." },
+      { property: "og:url", content: "https://mi-agenda-por-turnos.lovable.app/eventos" },
+      { property: "og:type", content: "website" },
+    ],
+    links: [{ rel: "canonical", href: "https://mi-agenda-por-turnos.lovable.app/eventos" }],
+  }),
 });
 
 const ICONS: Record<EventType, typeof Calendar> = {
