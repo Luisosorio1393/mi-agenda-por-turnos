@@ -8,6 +8,17 @@ import { Onboarding } from "@/components/Onboarding";
 
 export const Route = createFileRoute("/")({
   component: Home,
+  head: () => ({
+    meta: [
+      { title: "Mi Agenda — Calendario de turnos rotativos" },
+      { name: "description", content: "Calendario mensual para turnos rotativos: ve tu turno de hoy, los días de trabajo y descanso, y añade eventos personales." },
+      { property: "og:title", content: "Mi Agenda — Calendario de turnos rotativos" },
+      { property: "og:description", content: "Calendario mensual para turnos rotativos: ve tu turno de hoy, los días de trabajo y descanso, y añade eventos personales." },
+      { property: "og:url", content: "https://mi-agenda-por-turnos.lovable.app/" },
+      { property: "og:type", content: "website" },
+    ],
+    links: [{ rel: "canonical", href: "https://mi-agenda-por-turnos.lovable.app/" }],
+  }),
 });
 
 const MONTHS = [
@@ -74,7 +85,7 @@ function Home() {
           {today.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}
         </p>
         <h1 className="mt-1 text-3xl font-extrabold tracking-tight" style={{ fontFamily: "Space Grotesk" }}>
-          Mi Agenda
+          Mi Agenda: Calendario de Turnos de Trabajo
         </h1>
 
         <div className="mt-5 flex items-center gap-4 rounded-3xl border border-border/50 bg-card p-4 shadow-sm">
