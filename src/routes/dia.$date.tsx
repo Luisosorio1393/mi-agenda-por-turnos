@@ -146,6 +146,7 @@ function AddEventSheet({
   const [type, setType] = useState<EventType>("cita");
   const [time, setTime] = useState("");
   const [note, setNote] = useState("");
+  const [eventDate, setEventDate] = useState(date);
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50" onClick={onClose}>
@@ -202,9 +203,9 @@ function AddEventSheet({
             <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Fecha</label>
             <input
               type="date"
-              value={date}
-              readOnly
-              className="mt-1.5 w-full rounded-2xl border border-border bg-muted px-4 py-3 text-base text-muted-foreground"
+              value={eventDate}
+              onChange={(e) => setEventDate(e.target.value)}
+              className="mt-1.5 w-full rounded-2xl border border-border bg-card px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
         </div>
@@ -223,7 +224,7 @@ function AddEventSheet({
           </button>
           <button
             disabled={!title.trim()}
-            onClick={() => onSave({ date, title: title.trim(), type, time: time || undefined, note: note || undefined })}
+            onClick={() => onSave({ date: eventDate, title: title.trim(), type, time: time || undefined, note: note || undefined })}
             className="flex-[2] rounded-2xl py-3 font-semibold text-white disabled:opacity-50"
             style={{ backgroundColor: "var(--primary)" }}
           >
