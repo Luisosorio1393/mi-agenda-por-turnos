@@ -98,6 +98,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" },
     ],
+    scripts: [
+      {
+        src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9492706250439860",
+        async: true,
+        crossOrigin: "anonymous",
+      },
+    ],
+    meta: [
+      { name: "google-adsense-account", content: "ca-pub-9492706250439860" },
+    ].concat([]) as never,
   }),
   shellComponent: RootShell,
   component: RootComponent,
