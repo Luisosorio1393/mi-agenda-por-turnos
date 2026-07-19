@@ -88,6 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "Calendario inteligente para turnos rotativos: policía, militar, seguridad y sanitarios. Genera automáticamente tus días de trabajo y descanso." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/pAsYwDggQSO4qyQTzmXzVKdSFyx1/social-images/social-1783718747883-Designer_(2).webp" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/pAsYwDggQSO4qyQTzmXzVKdSFyx1/social-images/social-1783718747883-Designer_(2).webp" },
+      { name: "google-adsense-account", content: "ca-pub-9492706250439860" },
     ],
     links: [
       {
@@ -105,9 +106,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         crossOrigin: "anonymous",
       },
     ],
-    meta: [
-      { name: "google-adsense-account", content: "ca-pub-9492706250439860" },
-    ].concat([]) as never,
   }),
   shellComponent: RootShell,
   component: RootComponent,
