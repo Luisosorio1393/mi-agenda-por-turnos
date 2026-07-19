@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useSettings, useTheme } from "@/lib/storage";
@@ -301,6 +302,17 @@ function SettingsPage() {
 
       <section className="px-5 pt-6 pb-2">
         <p className="text-center text-xs text-muted-foreground">Mi Agenda · v1.1</p>
+      </section>
+
+      <section className="px-5 pb-2">
+        <div className="rounded-2xl border border-border/50 bg-card p-4">
+          <h2 className="mb-2 text-sm font-bold">Información legal</h2>
+          <ul className="space-y-1 text-sm">
+            <li><Link to="/privacidad" className="underline text-foreground">Política de Privacidad</Link></li>
+            <li><Link to="/terminos" className="underline text-foreground">Términos de Uso</Link></li>
+            <li><Link to="/contacto" className="underline text-foreground">Contacto</Link></li>
+          </ul>
+        </div>
       </section>
 
       <section className="px-5 pb-4">
