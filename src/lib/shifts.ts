@@ -58,6 +58,12 @@ export const DEFAULT_PATTERNS: Pattern[] = [
     sequence: ["T", "MN", "L"],
   },
   {
+    id: "24x24",
+    name: "Turno 24 x 24",
+    description: "1 día de trabajo (24h), 1 día libre",
+    sequence: ["D", "L"],
+  },
+  {
     id: "15x2",
     name: "Turno 15 x 2",
     description: "12 días de trabajo, 2 días libres",
