@@ -2,6 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { Calendar, Settings as SettingsIcon, ListChecks } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTheme } from "@/lib/storage";
+import { CookieConsent } from "@/components/CookieConsent";
 
 export function AppShell({ children }: { children: ReactNode }) {
   useTheme();
@@ -54,6 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           );
         })}
       </nav>
+      <CookieConsent />
     </div>
   );
 }
